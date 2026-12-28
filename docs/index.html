@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>体鉴 Metamarker · 完全离线的个人代谢与睡眠健康档案（免费开源）</title><style>
+:root{--bg:#f3f7f5;--card:#fff;--text:#16261f;--sub:#526960;--line:#dfeae5;--p:#2b9e82;--p2:#1d7862;--soft:#e5f5ee}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+a{color:var(--p2);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+.top{position:sticky;top:0;background:rgba(243,247,245,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:5}
+.top-in{height:58px;display:flex;align-items:center;justify-content:space-between}.nav{display:flex;gap:20px;font-size:14px}.nav a{color:var(--sub)}
+.banner{margin:26px auto 10px;max-width:1100px}.banner img{width:100%;display:block;border-radius:20px;box-shadow:0 18px 40px -20px rgba(15,60,45,.25)}
+h1{font-size:34px;margin:8px 0 10px;letter-spacing:-.02em}h2{font-size:23px;margin:0 0 16px;letter-spacing:-.02em}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:20px 0 10px}
+.btn{display:inline-block;padding:12px 22px;border-radius:11px;font-weight:600;font-size:15px}
+.btn-p{background:var(--p);color:#fff}.btn-o{background:#fff;border:1px solid var(--line);color:var(--text)}
+.sec{padding:28px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 3px 10px rgba(20,60,45,.03)}
+.fcard h3{margin:0 0 8px;font-size:16px}.fcard p{margin:0;color:var(--sub);font-size:14px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch}
+.step{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--p);border-radius:13px;padding:14px 12px;font-size:13px;text-align:center;position:relative}
+.step b{display:block;font-size:14px;margin-bottom:5px}.step span{color:var(--sub);font-size:12px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gallery img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+.cta{background:linear-gradient(135deg,#287f69,#1d6d58);color:#fff;border-radius:20px;padding:30px;text-align:center;margin:28px 0}
+.cta h2{color:#fff;margin-bottom:8px}.cta p{color:#d5f3e9;margin:0 0 18px}
+.foot{border-top:1px solid var(--line);padding:24px 0 34px;color:var(--sub);font-size:13px;text-align:center}
+@media(max-width:850px){.grid3{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.gallery{grid-template-columns:1fr}.nav{display:none}h1{font-size:27px}}
+</style></head><body>
+<div class="top"><div class="wrap top-in"><b>体鉴 Metamarker</b><div class="nav"><a href="#features">核心功能</a><a href="#gallery">界面预览</a><a href="privacy.html">隐私政策</a><a href="https://github.com/EricKalman/metamarker/releases">下载</a></div></div></div>
+<div class="wrap">
+  <div class="banner"><img src="banner.svg" alt="体鉴 Metamarker Banner"></div>
+  <div style="text-align:center">
+    <p style="color:var(--sub);max-width:760px;margin:14px auto">把散落在各处的化验单、体检报告、睡眠与用药记录，收拢成一份只存在你自己设备上的身体档案。零上传、不注册、不做诊断。</p>
+    <div class="btns"><a class="btn btn-p" href="https://github.com/EricKalman/metamarker/releases">免费下载客户端</a><a class="btn btn-o" href="https://github.com/EricKalman/metamarker">查看开源代码</a></div>
+    <p style="font-size:13px;color:var(--sub)">支持 Windows 桌面版 · Android 安装包 · 鸿蒙 HarmonyOS 源码 ｜ 隐私政策：<a href="privacy.html">在线阅读</a></p>
+  </div>
+  <section class="sec" id="features">
+    <h2>核心特性（开源社区版 v2.0.0）</h2>
+    <div class="grid3">
+      <div class="fcard"><h3>🔒 100% 本机离线</h3><p>安卓端未声明 INTERNET 联网权限，不上传任何数据，不读 IMEI 或位置；密码锁本地对称加密与最多 8 个独立档案。</p></div>
+      <div class="fcard"><h3>📋 离线 OCR 与语音录入</h3><p>RapidOCR / Tesseract 本地识别化验单并支持批量核对；安卓 Vosk 离线中文语音数字纠偏，全程断网可用。</p></div>
+      <div class="fcard"><h3>📈 全面指标与睡眠</h3><p>13 大类上百项检验指标、单位换算与派生公式、ECharts 趋势参考带；Sadeh + Cole-Kripke 双算法睡眠分期。</p></div>
+      <div class="fcard"><h3>🌗 全新双主题与图标</h3><p>统一线性 SVG 图标，浅色玉青 / 深色墨青护眼主题一键切换；视觉层级精修清爽通透。</p></div>
+      <div class="fcard"><h3>📊 健康数据全景面板</h3><p>新增四宫格速览（指标、用药、睡眠与档案、复诊）、指标状态四色构成条与近期记录足迹——只客观统计不诊断。</p></div>
+      <div class="fcard"><h3>💊 用药与就诊摘要</h3><p>用药贴片提醒、库存与复诊倒计时；一键导出长图 PNG、分页 PDF 与就诊用五段式病历摘要 PDF。</p></div>
+    </div>
+  </section>
+  <section class="sec" id="gallery">
+    <h2>界面预览（均为内置虚构示例数据）</h2>
+    <div class="gallery">
+      <img src="screenshots/01-dashboard-light.jpg" alt="浅色工作台">
+      <img src="screenshots/04-dashboard-dark.jpg" alt="深色护眼模式">
+      <img src="screenshots/03-body.jpg" alt="身体档案">
+      <img src="screenshots/05-mobile-dashboard.jpg" alt="手机布局">
+    </div>
+  </section>
+  <div class="cta">
+    <h2>完全免费开源 · 把健康数据留在自己手里</h2>
+    <p>开源维护：GitHub <a href="https://github.com/EricKalman" style="color:#fff;text-decoration:underline">@EricKalman</a> · 欢迎 Star ⭐</p>
+    <div class="btns"><a class="btn btn-p" href="https://github.com/EricKalman/metamarker/releases">前往下载</a><a class="btn btn-o" href="https://github.com/EricKalman/doubao-work-bridge">同作者作品：豆包工作协同桥</a></div>
+  </div>
+</div>
+<div class="foot"><div class="wrap"><b>重要声明</b>：体鉴 Metamarker 仅作个人健康数据记录与趋势展示，不具备医疗诊断功能、不提供诊疗或用药建议；身体不适请及时就医，用药请遵医嘱。<br>MIT License 开源 · <a href="https://github.com/EricKalman">GitHub @EricKalman</a></div></div>
+</body></html>
