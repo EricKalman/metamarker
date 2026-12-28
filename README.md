@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/EricKalman/metamarker/releases">下载安装包</a> ·
   <a href="https://github.com/EricKalman/metamarker">GitHub 源码仓库</a> ·
-  <a href="docs/privacy.html">隐私政策</a> ·
+  <a href="https://erickalman.github.io/metamarker/privacy.html">隐私政策</a> ·
   <a href="CONTRIBUTING.md">参与贡献</a> ·
   <a href="SECURITY.md">安全报告</a> ·
   <a href="THIRD_PARTY_NOTICES.md">第三方署名</a>
@@ -129,6 +129,9 @@ gradle assembleDebug assembleRelease
 ---
 
 ## 🔒 隐私与安全设计
+
+- 在线隐私政策（永久 HTTPS 地址，不含个人信息）：https://erickalman.github.io/metamarker/privacy.html
+- 仓库文本版：[PRIVACY.md](PRIVACY.md)
 
 - **数据只存在你的设备上**：详见 [PRIVACY.md](PRIVACY.md)。
 - **本地密码锁加密**：开启密码锁后数据使用随机 salt 派生密钥对称加密后再写入磁盘；忘记密码无法找回，请务必妥善保管密码并定期导出备份。
