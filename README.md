@@ -162,8 +162,8 @@ python scripts/build_windows.py
 <p align="center">
   <strong>体鉴 Metamarker</strong> —— MIT 协议免费开源，无广告、无内购、无注册。<br>
   作者：<a href="https://github.com/EricKalman"><strong>@EricKalman</strong></a> ·
-  仓库：<a href="https://github.com/EricKalman/metamarker">https://github.com/EricKalman/metamarker</a>
-  作者个人主页：<a href="https://metamarker.top/"></a>
+  作者个人主页：<a href="https://metamarker.top"></a> ·
+  仓库：<a href="https://github.com/EricKalman/metamarker">https://github.com/EricKalman/metamarker</a
 </p>
 
 如果这个工具帮到了你，欢迎给仓库点一个 **Star ⭐**，这是对开源作者最直接的支持！
