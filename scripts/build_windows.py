@@ -55,6 +55,12 @@ def main():
     web_src = os.path.join(ROOT, "app")
     if not os.path.isfile(os.path.join(web_src, "index.html")):
         raise RuntimeError("找不到共享前端 app/index.html")
+    # Hard privacy guard: never package personal identity strings into a release build
+    for rel_check in ("index.html", os.path.join("js", "app.js")):
+        txt = open(os.path.join(web_src, rel_check), encoding="utf-8").read()
+        for banned in ("李炆", "Lorcandev", "metamarker.top"):
+            if banned in txt:
+                raise RuntimeError(f"隐私红线拦截：{rel_check} 中仍包含个人信息/旧私有域名「{banned}」，已拒绝打包！")
 
     # Pack canonical web app into windows/webapp.zip (embedded into single-file EXE)
     zip_tmp = os.path.join(ROOT, "windows", "webapp.zip")
