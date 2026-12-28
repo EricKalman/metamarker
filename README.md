@@ -14,7 +14,8 @@
   <a href="https://erickalman.github.io/metamarker/">🌐 项目主页</a> ·
   <a href="https://erickalman.github.io/metamarker/privacy.html">🛡️ 在线隐私政策</a> ·
   <a href="docs/使用指南.md">📘 功能使用指南</a> ·
-  <a href="THIRD_PARTY_NOTICES.md">📄 第三方署名</a>
+  <a href="THIRD_PARTY_NOTICES.md">📄 第三方署名</a> ·
+  <a href="https://metamarker.top/">👤 作者个人主页</a>
 </p>
 
 <p align="center">
@@ -162,6 +163,7 @@ python scripts/build_windows.py
 <p align="center">
   <strong>体鉴 Metamarker</strong> —— MIT 协议免费开源，无广告、无内购、无注册。<br>
   作者：<a href="https://github.com/EricKalman"><strong>@EricKalman</strong></a> ·
+  个人主页：<a href="https://metamarker.top/"><strong>https://metamarker.top/</strong></a><br>
   仓库：<a href="https://github.com/EricKalman/metamarker">https://github.com/EricKalman/metamarker</a
 </p>
 
