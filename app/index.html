@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>体鉴 Metamarker · 代谢与睡眠健康档案</title>
+<link rel="stylesheet" href="css/app.css" />
+<link rel="stylesheet" href="css/extras.css" />
+<link rel="stylesheet" href="css/v16.css" />
+<link rel="stylesheet" href="css/v18.css" />
+<link rel="stylesheet" href="css/v181.css" />
+<link rel="stylesheet" href="css/v183.css" />
+<link rel="stylesheet" href="css/v184.css" />
+<script>
+/* 启动保护 + 运行期容错（v1.8.2 重做）
+ * 启动期（#app 显示前）：脚本错误 → 全屏错误面板（原逻辑保留，防白屏干等）
+ * 运行期（#app 显示后）：错误不再盖死整个界面 ——
+ *   单次错误 → 顶部可关闭横幅（8 秒自动消失）；
+ *   10 秒内连续 ≥6 次（错误风暴）→ 全屏恢复面板，提供「返回首页重试 / 重启应用」。
+ *   原则：出 BUG 别直接跳报错页死掉；能恢复就恢复，实在不行自动重启。 */
+(function () {
+  var done = false;      /* 启动期错误只报一次（全屏面板） */
+  var booted = false;    /* app.js 启动成功后置位，此后错误走运行期容错 */
+  var errTimes = [];     /* 运行期错误时间戳（10s 滑动窗口，防风暴误判） */
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function fail(title, detail) {
+    if (done) return;
+    done = true;
+    var b = document.getElementById('boot');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'boot';
+      b.className = 'boot';
+      document.body.appendChild(b);
+    }
+    b.hidden = false;
+    b.innerHTML = '<div class="boot-inner" style="max-width:640px">' +
+      '<div class="boot-logo" style="background:#dc2626">!</div>' +
+      '<div class="boot-txt" style="color:#b91c1c;font-weight:600;font-size:15px">' + esc(title) + '</div>' +
+      '<pre style="text-align:left;white-space:pre-wrap;word-break:break-all;margin-top:14px;' +
+      'padding:12px;background:#fee2e2;border-radius:10px;color:#7f1d1d;font-size:12px">' +
+      esc(detail) + '</pre>' +
+      '<div class="boot-txt" style="margin-top:10px">请截图此页面以便排查。数据仍保留在本机，不会被清除。</div>' +
+      '</div>';
+  }
+  window.__mtFail = fail;
+  /* app.js 核心初始化成功后调用：此后错误走运行期容错（横幅/恢复面板），不再全屏盖死 */
+  window.__mtBootOK = function () {
+    booted = true;
+    done = true;
+    var b = document.getElementById('boot');
+    if (b && !b.hidden) b.hidden = true;
+  };
+
+  /* ---------- 运行期容错 ---------- */
+  function reportRuntime(title, detail, errObj) {
+    if (!booted) return fail(title, detail);
+    /* 错误码上报（errors.js 未加载时静默跳过） */
+    try { if (window.MT && MT.err && MT.err.report) MT.err.report('E0001', errObj || detail); } catch (e2) { }
+    var now = Date.now();
+    errTimes.push(now);
+    while (errTimes.length && now - errTimes[0] > 10000) errTimes.shift();
+    if (errTimes.length >= 6) { errTimes.length = 0; showRecovery(detail); return; }
+    showBanner(title, detail);
+  }
+  function showBanner(title, detail) {
+    var old = document.getElementById('mt-err-banner');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('div');
+    el.id = 'mt-err-banner';
+    el.setAttribute('style',
+      'position:fixed;top:0;left:0;right:0;z-index:9998;background:#b91c1c;color:#fff;' +
+      'padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;' +
+      'font:13px/1.5 -apple-system,"Microsoft YaHei UI",system-ui,sans-serif;' +
+      'box-shadow:0 4px 18px rgba(0,0,0,.25)');
+    el.innerHTML =
+      '<b style="flex:0 0 auto">⚠ ' + esc(title) + '</b>' +
+      '<span style="flex:1 1 160px;opacity:.92;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+      esc(detail).slice(0, 160) + '</span>' +
+      '<button type="button" style="flex:0 0 auto;background:rgba(255,255,255,.18);color:#fff;border:0;' +
+      'border-radius:8px;padding:4px 12px;cursor:pointer;font-size:12px">知道了</button>';
+    el.querySelector('button').onclick = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+    document.body.appendChild(el);
+    /* 横幅期间主内容下移一个横幅高度，避免遮挡顶栏 */
+    var app = document.getElementById('app');
+    if (app) app.style.paddingTop = '44px';
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      if (app) app.style.paddingTop = '';
+    }, 8000);
+  }
+  /* 错误风暴 → 全屏恢复面板（返回首页重试 / 重启应用），不再是死面板 */
+  function showRecovery(detail) {
+    var old = document.getElementById('mt-recovery');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var mask = document.createElement('div');
+    mask.id = 'mt-recovery';
+    mask.setAttribute('style',
+      'position:fixed;inset:0;z-index:9999;background:rgba(15,24,21,.55);' +
+      'display:flex;align-items:center;justify-content:center;padding:24px');
+    var box = document.createElement('div');
+    box.setAttribute('style',
+      'max-width:520px;width:100%;background:#fff;border-radius:18px;padding:26px 26px 22px;' +
+      'box-shadow:0 24px 60px rgba(0,0,0,.35);color:#1f2937;' +
+      'font:14px/1.7 -apple-system,"Microsoft YaHei UI",system-ui,sans-serif');
+    box.innerHTML =
+      '<div style="width:52px;height:52px;border-radius:14px;background:#dc2626;color:#fff;' +
+      'display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;margin:0 auto 12px">!</div>' +
+      '<div style="text-align:center;font-weight:700;font-size:16px;color:#111827">应用遇到连续错误</div>' +
+      '<pre style="text-align:left;white-space:pre-wrap;word-break:break-all;margin-top:12px;padding:12px;' +
+      'background:#fee2e2;border-radius:10px;color:#7f1d1d;font-size:12px;max-height:180px;overflow:auto">' +
+      esc(detail).slice(0, 600) + '</pre>' +
+      '<p style="color:#6b7280;font-size:12px;margin:10px 0 0">你的数据已自动保存在本机，不会丢失。可以返回首页重试，或重启应用。</p>';
+    var row = document.createElement('div');
+    row.setAttribute('style', 'display:flex;gap:10px;margin-top:16px');
+    function mkBtn(label, primary, fn) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.setAttribute('style', primary
+        ? 'flex:1.2;padding:10px 14px;border:0;border-radius:10px;background:#2f8470;color:#fff;font-size:14px;font-weight:600;cursor:pointer'
+        : 'flex:1;padding:10px 14px;border:0;border-radius:10px;background:#eef2f0;color:#374151;font-size:14px;cursor:pointer');
+      b.onclick = function () { if (mask.parentNode) mask.parentNode.removeChild(mask); fn(); };
+      return b;
+    }
+    row.appendChild(mkBtn('返回首页重试', true, function () {
+      try { if (window.__mtGo) { window.__mtGo('dashboard'); return; } } catch (e) { }
+      restartApp();
+    }));
+    row.appendChild(mkBtn('重启应用', false, restartApp));
+    box.appendChild(row);
+    mask.appendChild(box);
+    document.body.appendChild(mask);
+  }
+  /* 重启应用：优先原生壳重启（安卓 Activity 重建），否则整页重载（等效软重启） */
+  function restartApp() {
+    try { if (window.MTAndroid && MTAndroid.restartApp) { MTAndroid.restartApp(); return; } } catch (e) { }
+    try { location.replace(location.href); } catch (e) { try { location.reload(); } catch (e2) { } }
+  }
+  window.__mtRestart = restartApp;
+
+  window.addEventListener('error', function (e) {
+    if (e && e.target && e.target !== window && e.target.tagName) {
+      var msg = '无法加载：' + (e.target.src || e.target.href || e.target.tagName) +
+        '\n这通常是程序文件不完整，请重新下载或重新安装。';
+      if (booted) { reportRuntime('资源加载失败', msg); return; }
+      fail('资源加载失败', msg);
+      return;
+    }
+    var d = (e.message || '未知错误') + '\n' + (e.filename || '') + ' 第 ' + (e.lineno || '?') + ' 行' +
+      ((e.error && e.error.stack) ? '\n\n' + e.error.stack : '');
+    if (booted) { reportRuntime('脚本错误', d, e.error || e); return; }
+    fail('脚本错误', d);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason;
+    var d = (r && (r.stack || r.message)) ? (r.stack || r.message) : String(r);
+    if (booted) { reportRuntime('异步操作出错', d, r); return; }
+    fail('未处理的异步异常', d);
+  });
+  setTimeout(function () {
+    var b = document.getElementById('boot');
+    if (b && !b.hidden && done === false) {
+      fail('启动超时', '界面脚本未在 10 秒内完成初始化。\n常见原因：程序文件损坏、杀毒软件拦截、' +
+        '或本机 WebView2 运行时异常。\n请尝试重新下载安装包，或改用浏览器打开程序目录下的 index.html。');
+    }
+  }, 10000);
+})();
+</script>
+<link rel="stylesheet" href="css/v20-polish.css" />
+</head>
+<body>
+
+<div id="boot" class="boot"><div class="boot-inner"><img class="boot-emblem" src="img/logo.png" alt="" aria-hidden="true"><div class="boot-txt">正在加载本地数据…</div>
+  <!-- v1.6.0 骨架屏：冷启动时先渲染界面轮廓，避免 WebView 长时间白屏 -->
+  <div class="skel-wrap" aria-hidden="true">
+    <div class="skel-hero"><div class="skel-line w60"></div><div class="skel-line w40"></div></div>
+    <div class="skel-grid">
+      <div class="skel-card"><div class="skel-line w40"></div><div class="skel-big"></div><div class="skel-line w80"></div></div>
+      <div class="skel-card"><div class="skel-line w40"></div><div class="skel-big"></div><div class="skel-line w80"></div></div>
+      <div class="skel-card"><div class="skel-line w40"></div><div class="skel-big"></div><div class="skel-line w80"></div></div>
+      <div class="skel-card"><div class="skel-line w40"></div><div class="skel-big"></div><div class="skel-line w80"></div></div>
+    </div>
+  </div></div></div>
+
+<div id="app" class="app" hidden>
+
+  <!-- ============ 侧边栏 / 底部导航 ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-emblem" src="img/logo.png" alt="" aria-hidden="true" />
+      <div class="brand-txt">
+        <b class="brand-word">Metamarker</b>
+        <span class="brand-cn">体鉴 <i>·</i> 个人健康档案</span>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="dashboard"><i>◈</i><span>仪表盘</span></button>
+      <button class="nav-item" data-view="entry"><i>＋</i><span>录入</span></button>
+      <button class="nav-item" data-view="trend"><i>◠</i><span>趋势</span></button>
+      <button class="nav-item" data-view="body"><i>🧬</i><span>身体档案</span></button>
+      <button class="nav-item" data-view="sleep"><i>🌙</i><span>睡眠</span></button>
+      <button class="nav-item" data-view="health"><i>🏃</i><span>运动</span></button>
+      <button class="nav-item" data-view="disease"><i>🗂️</i><span>疾病档案</span></button>
+      <button class="nav-item" data-view="meds"><i>💊</i><span>用药提醒</span></button>
+      <button class="nav-item" data-view="report"><i>▤</i><span>报告</span></button>
+      <!-- v1.8.5：取消"工具"折叠抽屉。用户多轮反馈"工具"按钮始终居中、
+           且二级菜单打不开 —— 根治办法是不再做特殊按钮：临床词典 / 公式计算器
+           直接作为与其他模块完全相同的两行导航项（同一 .nav-item 结构），
+           既不可能再出现居中错位，也不存在二级界面。 -->
+      <button class="nav-item" data-view="dict"><i>📖</i><span>临床词典</span></button>
+      <button class="nav-item" data-view="calc"><i>🧮</i><span>公式计算</span></button>
+      <button class="nav-item" data-view="settings"><i>⚙</i><span>设置</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="local-badge" id="net-badge" title="数据仅保存在本机，应用不会发起任何网络请求">🔒 数据存储于本地 · 不上传</div>
+      <div class="ver" id="ver"></div>
+    </div>
+  </aside>
+
+  <!-- ============ 主区域 ============ -->
+  <main class="main" id="main">
+
+    <!-- 手机端顶栏（抽屉开关；桌面隐藏） -->
+    <header class="topbar" id="topbar">
+      <button class="tb-btn" id="btn-nav" aria-label="打开导航">☰</button>
+      <b class="tb-title">体鉴 Metamarker</b>
+      <span class="tb-ver" id="tb-ver"></span>
+    </header>
+    <!-- 顶栏常驻遮罩（v1.4.4）：与顶栏同色，垫在顶栏之下，
+         滚动时填充状态栏与内容之间的区域，杜绝透缝 -->
+    <div class="topbar-mask" id="topbar-mask" aria-hidden="true"></div>
+    <div class="nav-backdrop" id="nav-backdrop"></div>
+
+    <div id="elder-bar" class="elder-bar" hidden>
+      <span>👴 老年人模式已开启 · 已放大界面并简化操作</span>
+      <button class="btn sm" id="elder-exit">退出老年人模式</button>
+    </div>
+
+    <!-- ---------- 仪表盘 ---------- -->
+    <section class="view" id="view-dashboard">
+      <header class="view-head">
+        <div>
+          <h1>仪表盘</h1>
+          <p class="muted" id="dash-sub"></p>
+        </div>
+      </header>
+      <div id="hero" class="hero"></div>
+      <div id="today-card"></div>
+      <div id="elder-quick" hidden></div>
+      <div id="alerts-wrap" hidden>
+        <div class="sec-label">需要关注 <span class="sec-sub" id="alerts-sub"></span></div>
+        <div id="alerts"></div>
+      </div>
+      <div id="body-quick" hidden></div>
+      <div class="sec-label" id="cards-label">指标总览 <span class="sec-sub" id="cards-sub"></span></div>
+      <div class="cards" id="dash-cards"></div>
+      <div class="empty" id="dash-empty" hidden>
+        <div class="empty-ico">◔</div>
+        <h3>还没有任何数据</h3>
+        <p class="muted">录入第一条指标，或先载入一组示例数据看看效果。</p>
+        <div class="row">
+          <button class="btn primary" data-go="entry">开始录入</button>
+          <button class="btn ghost" id="btn-demo">载入示例数据</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 录入 ---------- -->
+    <section class="view" id="view-entry" hidden>
+      <header class="view-head">
+        <div><h1>录入</h1><p class="muted">数值内部统一换算为基准单位存储，可自由切换显示单位。</p></div>
+      </header>
+
+      <div class="seg" id="entry-mode">
+        <button class="seg-i active" data-mode="single">单条快速录入</button>
+        <button class="seg-i" data-mode="batch">体检批量录入</button>
+      </div>
+
+      <!-- v1.8.1 批量工具：批量识别 / 跨格式导入（原独立导航页收纳进录入页） -->
+      <div class="entry-tools-wide" id="entry-tools-wide">
+        <button class="btn ghost" id="btn-batchocr">📑 批量识别报告</button>
+        <button class="btn ghost" id="btn-importer">📥 跨格式导入</button>
+      </div>
+
+      <!-- 单条 -->
+      <div id="entry-single">
+        <div class="metric-tabs" id="group-tabs"></div>
+        <div class="entry-tools">
+          <input id="metric-search" class="metric-search" type="text" placeholder="🔍 搜索项目名，如 空腹血糖 / ALT / 钾" />
+          <button class="btn" id="btn-mic">🎙 语音录入</button>
+          <button class="btn ghost" id="btn-rpt-up">📄 上传报告</button>
+        </div>
+        <div class="chips" id="metric-chips"></div>
+
+        <div class="entry-panel">
+          <div class="entry-metric-name" id="cur-metric-name">体重</div>
+          <div class="entry-value">
+            <input id="num-input" type="text" inputmode="decimal" readonly placeholder="0.0" />
+            <div class="unit-switch" id="unit-switch"></div>
+          </div>
+          <div class="entry-feedback" id="entry-feedback"></div>
+          <div class="keypad" id="keypad"></div>
+
+          <div class="form-row">
+            <label>检测日期</label>
+            <input type="date" id="e-date" />
+            <input type="time" id="e-time" />
+          </div>
+          <div class="form-row">
+            <label>数据来源</label>
+            <input type="text" id="e-source" placeholder="如：家用血糖仪 / XX医院体检" />
+          </div>
+          <div class="form-row">
+            <label>所属系统</label>
+            <select id="e-system"></select>
+          </div>
+          <div class="form-row">
+            <label>备注</label>
+            <input type="text" id="e-note" placeholder="选填，如：前一晚熬夜，可能偏高" />
+          </div>
+          <div class="form-row">
+            <label>标签（逗号分隔，选填）</label>
+            <input type="text" id="e-tags" placeholder="如：空腹, 复查, 年度体检" />
+          </div>
+          <div class="row end">
+            <button class="btn ghost" id="btn-clear-num">清空</button>
+            <button class="btn primary" id="btn-save">保存记录</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 批量 -->
+      <div id="entry-batch" hidden>
+        <div class="panel">
+          <div class="form-row">
+            <label>体检日期</label><input type="date" id="b-date" />
+          </div>
+          <div class="form-row">
+            <label>机构名称</label><input type="text" id="b-source" placeholder="如：XX医院体检中心" />
+          </div>
+          <div class="form-row">
+            <label>备注</label><input type="text" id="b-note" placeholder="选填" />
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">勾选本次要录入的指标并填写数值</div>
+          <div id="batch-list"></div>
+        </div>
+        <div class="row end">
+          <button class="btn primary" id="btn-batch-save">保存本次体检（<span id="batch-count">0</span> 项）</button>
+        </div>
+      </div>
+
+      <!-- 最近记录 -->
+      <div class="panel" style="margin-top:18px">
+        <div class="panel-title">最近记录 <span class="muted" id="recent-count"></span></div>
+        <div id="recent-list"></div>
+        <div class="row end" style="margin-top:14px; padding-top:12px; border-top:1px dashed var(--line)">
+          <button class="btn danger ghost sm" id="btn-wipe-entry">🗑 一键删除全部身体数据</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 趋势 ---------- -->
+    <section class="view" id="view-trend" hidden>
+      <header class="view-head">
+        <div><h1>趋势</h1><p class="muted">背景色带为参考区间：绿色正常 · 琥珀色预警 · 红色异常</p></div>
+      </header>
+
+      <div class="seg" id="trend-mode">
+        <button class="seg-i active" data-mode="single">单指标</button>
+        <button class="seg-i" data-mode="compare">双指标对比</button>
+        <button class="seg-i" data-mode="health">健康趋势</button>
+      </div>
+
+      <div id="trend-health" hidden></div>
+
+      <div id="trend-single">
+        <div class="metric-tabs" id="trend-group-tabs"></div>
+        <div class="chips" id="trend-chips"></div>
+        <div class="panel chart-panel">
+          <div class="chart-head">
+            <div>
+              <div class="chart-name" id="trend-name">—</div>
+              <div class="chart-sub muted" id="trend-sub"></div>
+            </div>
+            <div class="ranges" id="trend-ranges"></div>
+          </div>
+          <div id="trend-chart" class="chart"></div>
+          <div id="trend-alert"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">数据点 <span class="muted" id="trend-dp-count"></span></div>
+          <div id="trend-datalist"></div>
+        </div>
+      </div>
+
+      <div id="trend-compare" hidden>
+        <div class="panel">
+          <div class="form-row two">
+            <div><label>指标 A</label><select id="cmp-a"></select></div>
+            <div><label>指标 B</label><select id="cmp-b"></select></div>
+          </div>
+          <div class="ranges" id="cmp-ranges"></div>
+        </div>
+        <div class="panel chart-panel">
+          <div id="cmp-chart" class="chart"></div>
+          <p class="muted small" style="margin-top:10px">双指标叠加用于观察相关性，例如"减重后空腹血糖是否同步改善"。两条曲线各自使用独立纵轴。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 身体档案 / 人体系统 ---------- -->
+    <!-- ---------- 身体档案（v1.8.1：年度总结并入为页内 Tab） ---------- -->
+    <section class="view" id="view-body" hidden>
+      <header class="view-head">
+        <div><h1>身体档案</h1><p class="muted">把指标与上传的报告绑定到人体各系统，点击身体上的编号或下方卡片查看部位档案</p></div>
+        <div class="row wrap">
+          <button class="btn" id="btn-voice">🎙 语音录入</button>
+          <button class="btn" id="btn-archive">📁 仅归档原件</button>
+          <button class="btn primary" id="btn-upload">＋ 上传检测报告</button>
+        </div>
+      </header>
+      <div class="seg" id="body-mode">
+        <button class="seg-i active" data-bmode="body">系统档案</button>
+        <button class="seg-i" data-bmode="annual">📅 年度总结</button>
+      </div>
+      <div id="body-pane">
+        <div id="body-root"></div>
+        <div id="library-root" style="margin-top:18px"></div>
+      </div>
+      <div id="annual-pane" hidden><div id="annual-root"></div></div>
+    </section>
+
+    <!-- ---------- 睡眠 ---------- -->
+    <section class="view" id="view-sleep" hidden>
+      <header class="view-head">
+        <div><h1>睡眠</h1><p class="muted">睡前点开始，麦克风记录睡眠环境音，长按结束并自动分析（需 10 分钟以上）</p></div>
+      </header>
+      <div id="sleep-root"></div>
+    </section>
+
+    <!-- ---------- 运动健康 ---------- -->
+    <section class="view" id="view-health" hidden>
+      <header class="view-head">
+        <div><h1>运动健康</h1><p class="muted">手动记录步数与运动，结合基础代谢实时计算当日消耗</p></div>
+      </header>
+      <div id="health-root"></div>
+    </section>
+
+    <!-- ---------- 疾病档案库（v1.5.0） ---------- -->
+    <section class="view" id="view-disease" hidden>
+      <header class="view-head">
+        <div><h1>疾病档案库</h1><p class="muted">记录已确诊疾病与诊断证明，内置常见病库与病友参考分享</p></div>
+      </header>
+      <div id="disease-root"></div>
+    </section>
+
+    <!-- ---------- 用药提醒（v1.5.0） ---------- -->
+    <section class="view" id="view-meds" hidden>
+      <header class="view-head">
+        <div><h1>用药提醒</h1><p class="muted">设置药品与服药时间，到点系统通知提醒，确认服药后贴片消除</p></div>
+      </header>
+      <div id="meds-root"></div>
+    </section>
+
+    <!-- ---------- 临床词典（v1.8.0） ---------- -->
+    <section class="view" id="view-dict" hidden>
+      <header class="view-head">
+        <div><h1>临床词典</h1><p class="muted">化验单与检查报告常见术语的通俗解释，看不懂的词在这里查</p></div>
+      </header>
+      <div id="dict-root"></div>
+    </section>
+
+    <!-- ---------- 公式计算器（v1.8.0） ---------- -->
+    <section class="view" id="view-calc" hidden>
+      <header class="view-head">
+        <div><h1>公式计算器</h1><p class="muted">用最新指标值自定义计算，如 BMI、HOMA-IR、腰高比；表达式本地安全解析，不执行代码</p></div>
+      </header>
+      <div id="calc-root"></div>
+    </section>
+
+    <!-- ---------- 病历摘要 PDF（v1.8.1：并入报告页，按钮触发） ---------- -->
+
+    <!-- ---------- 批量 OCR（v1.8.1：并入录入页） ---------- -->
+
+    <!-- ---------- 跨格式导入（v1.8.1：并入录入页） ---------- -->
+
+    <!-- ---------- 报告 ---------- -->
+    <section class="view" id="view-report" hidden>
+      <header class="view-head">
+        <div><h1>报告</h1><p class="muted">生成可直接展示给医生的完整长图 / PDF 报告</p></div>
+      </header>
+      <div class="panel">
+        <div class="form-row two">
+          <div><label>时间范围</label>
+            <select id="rpt-range">
+              <option value="">全部</option>
+              <option value="30">近 1 个月</option>
+              <option value="90">近 3 个月</option>
+              <option value="180">近 6 个月</option>
+              <option value="365">近 1 年</option>
+            </select>
+          </div>
+          <div><label>&nbsp;</label>
+            <button class="btn ghost" id="btn-rpt-refresh" style="width:100%">重新生成报告</button>
+          </div>
+        </div>
+        <!-- v1.8.5：手机端原本 7 个按钮挤成一堆，改为等宽网格（2 列 / 宽屏 4 列） -->
+        <div class="rpt-actions">
+          <button class="btn primary" id="btn-rpt-png">🖼 导出 PNG 长图</button>
+          <button class="btn" id="btn-rpt-pdf">📄 导出 PDF</button>
+          <button class="btn" id="btn-rpt-share">↗ 分享报告</button>
+          <button class="btn" id="btn-rpt-mpdf">📋 病历摘要</button>
+          <button class="btn ghost" id="btn-rpt-csv">⬇ 导出 CSV</button>
+          <button class="btn ghost" id="btn-rpt-json">⬇ JSON 备份</button>
+          <button class="btn ghost" id="btn-rpt-tts" data-tts-stop data-tts-label="🔊 朗读报告要点">🔊 朗读要点</button>
+        </div>
+        <p class="muted small" id="rpt-hash"></p>
+      </div>
+      <!-- v1.8.1：病历摘要并入报告页（原独立导航页） -->
+      <div class="panel" id="mpdf-panel" hidden>
+        <div class="panel-title">病历摘要（就诊用）</div>
+        <p class="muted small">生成就诊用的结构化病历摘要（基本信息 / 疾病档案 / 在用药物 / 近期指标 / 需关注项），导出 A4 PDF 直接给医生看。</p>
+        <div class="form-row two">
+          <div><label>指标回顾窗口</label>
+            <select id="mpdf-range">
+              <option value="30">近 1 个月</option>
+              <option value="90" selected>近 3 个月</option>
+              <option value="180">近 6 个月</option>
+              <option value="365">近 1 年</option>
+            </select></div>
+          <div><label>&nbsp;</label>
+            <div class="row" style="gap:8px">
+              <button class="btn ghost" id="mpdf-close">收起</button>
+              <button class="btn primary" id="mpdf-export" style="flex:1">导出 PDF</button>
+            </div></div>
+        </div>
+      </div>
+      <div id="mpdf-host" hidden><div class="paper-host"><div id="mpdf-paper"></div></div></div>
+      <div class="panel">
+        <div class="panel-title">两报告对比</div>
+        <p class="muted small">选择两个日期，对比该时点各项指标的数值与状态变化（纯本地计算，仅供参考）。</p>
+        <div class="form-row two">
+          <div><label>报告 A（较早）</label><input type="date" id="cmp-date-a" /></div>
+          <div><label>报告 B（较近）</label><input type="date" id="cmp-date-b" /></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="btn-cmp-run">生成对比</button>
+        </div>
+        <div id="cmp-result" style="margin-top:14px"></div>
+      </div>
+      <div class="paper-host" id="paper-host"><div id="report-paper"></div></div>
+    </section>
+
+    <!-- ---------- 设置 ---------- -->
+    <section class="view" id="view-settings" hidden>
+      <header class="view-head"><div><h1>设置</h1><p class="muted">所有设置与数据均保存在本机</p></div></header>
+
+      <div class="panel">
+        <div class="panel-title">个人资料</div>
+        <div class="form-row two">
+          <div><label>姓名（用于报告页眉，可留空）</label><input type="text" id="s-name" /></div>
+          <div><label>身高（cm）</label><input type="number" id="s-height" step="0.5" /></div>
+        </div>
+        <div class="form-row two">
+          <div><label>出生日期</label><input type="date" id="s-birth" /></div>
+          <div><label>性别（影响尿酸参考范围）</label>
+            <select id="s-sex"><option value="">未设置</option><option value="male">男</option><option value="female">女</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">个人目标值</div>
+        <p class="muted small">设置后会在趋势图中以虚线显示目标线。</p>
+        <div id="targets"></div>
+      </div>
+
+      <div class="panel" id="elder-panel">
+        <div class="panel-title">老年人模式</div>
+        <label class="switch-row" for="s-elder">
+          <input type="checkbox" id="s-elder" />
+          <span class="switch-txt">开启老年人模式</span>
+          <span class="switch-pill" aria-hidden="true"></span>
+        </label>
+        <p class="muted small">开启后界面整体放大（大字号、大按钮、高对比、更醒目的导航），<b>保留全部功能</b>，适合长辈使用；可随时关闭返回标准界面。</p>
+        <div class="row wrap" style="margin-top:10px">
+          <button class="btn sm" id="elder-preview">👁 预览效果</button>
+        </div>
+        <div class="muted small" id="elder-facts" hidden style="margin-top:10px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;line-height:1.9">
+          开启后你会看到的变化：<br />
+          · 仪表盘顶部出现<b>绿色模式横幅</b>（含一键退出按钮）<br />
+          · 仪表盘出现 <b>6 个常用大按钮</b>（录入数据 / 上传报告 / 看趋势 / 生成报告 / 睡眠 / 设置）<br />
+          · 大按钮下方还有 <b>🔊 朗读今日概况</b> 和 <b>👨‍👩‍👧 子女协助卡</b><br />
+          · 全局字号放大约 30%，按钮最小 48px，卡片加粗边框、隐藏细碎装饰<br />
+          · 图表更高、轴文字更大，动效放缓便于跟随
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">外观与单位</div>
+        <div class="form-row two">
+          <div><label>主题</label>
+            <select id="s-theme">
+              <option value="light">浅色 · 薄荷纸感（默认）</option>
+              <option value="dark">深色 · 暗夜星尘</option>
+              <option value="ocean">海盐蓝 · 晨雾波光</option>
+              <option value="sakura">樱花粉 · 云霞圆润</option>
+              <option value="amber">暖阳橙 · 黄昏光斑</option>
+              <option value="forest">松林绿 · 纸纹墨绿</option>
+              <option value="slate">石墨灰 · 暗夜极光</option>
+              <option value="auto">跟随系统</option>
+            </select>
+          </div>
+          <div><label>默认显示单位</label><div id="unit-prefs"></div></div>
+        </div>
+        <div class="form-row" style="margin-top:10px">
+          <label>粒子效果强度</label>
+          <select id="s-particles">
+            <option value="low">弱 · 更安静省电</option>
+            <option value="medium" selected>中 · 默认</option>
+            <option value="high">强 · 更生动</option>
+            <option value="off">关闭背景粒子</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">参考范围自定义</div>
+        <p class="muted small">不同医院、不同检测方法的参考范围可能不同，可按自己化验单上的参考值调整。留空则恢复默认。</p>
+        <div id="thresholds"></div>
+      </div>
+
+      <div class="panel" id="lock-panel">
+        <div class="panel-title">隐私与安全</div>
+        <div class="row wrap" id="lock-controls"></div>
+        <p class="muted small" id="lock-hint">开启后，启动应用或从后台切回时需要输入密码；本地健康数据将以密文保存，防止直接读取明文。</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">多用户档案（v1.8.0）</div>
+        <p class="muted small">同一设备上为家人建立独立健康档案（最多 8 个），数据完全隔离、仅存本机。切换档案后界面会整体刷新。</p>
+        <div id="profiles-box"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">数据管理</div>
+        <div id="autobk-panel" hidden>
+          <label class="switch-row" for="s-autobk">
+            <input type="checkbox" id="s-autobk" />
+            <span class="switch-txt">每周自动备份到本机存储</span>
+            <span class="switch-pill" aria-hidden="true"></span>
+          </label>
+          <p class="muted small">开启后每 7 天自动把全量数据（JSON）静默导出到手机「下载/Metamarker」目录（安卓端生效）；仅本机存储，不上传任何服务器。</p>
+        </div>
+        <div class="row wrap">
+          <button class="btn" id="btn-import">导入 JSON</button>
+          <button class="btn" id="btn-export-json">导出 JSON</button>
+          <button class="btn ghost" id="btn-export-csv">导出 CSV</button>
+          <button class="btn danger ghost" id="btn-wipe">清空全部数据</button>
+        </div>
+        <p class="muted small" id="db-stat"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">关于</div>
+        <p class="muted small" id="about"></p>
+        <div class="row wrap" style="margin:12px 0">
+          <button class="btn" id="btn-open-policy">📜 隐私权政策（全文）</button>
+        </div>
+        <div class="notice-danger">
+          <b>⚠️ 重要声明</b>
+          <p>本软件仅用于个人数据记录、趋势观察，<b>不具备医疗诊断功能，不提供任何诊疗建议</b>。</p>
+          <p>任何指标异常，请务必咨询执业医师，不可仅凭本工具结果自行判断病情或调整用药。</p>
+          <p>所有数据保存在本地，不上传云端。</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">隐私权政策与个人信息收集</div>
+        <details class="legal"><summary>我们收集哪些信息？</summary>
+          <div class="legal-body">
+            <p>本软件<b>不联网、不上传任何健康数据</b>，所有数据仅保存在你的设备本地。应用<b>未申请系统的网络访问权限</b>，在系统层面不具备任何联网能力。</p>
+            <p><b>本软件不收集任何设备标识信息</b>，不读取 IMEI、Mac 地址、Android ID、IDFA、OPENUDID、GUID、SIM 卡 IMSI，也不读取地理位置。本软件<b>未集成任何广告 SDK、统计 SDK、推送 SDK 或社交分享 SDK</b>。</p>
+            <p>健康数据（指标、报告、睡眠、运动、疾病档案、用药提醒）默认仅存储于本机；导出的报告与备份由你自行保管。</p>
+          </div>
+        </details>
+        <details class="legal"><summary>隐私权政策</summary>
+          <div class="legal-body">
+            <p>1. 我们遵循「最小必要」原则，仅在本机处理你主动录入的数据。</p>
+            <p>2. 本软件<b>不含任何广告 SDK、统计 SDK、推送 SDK 或社交分享 SDK</b>，不进行用户画像与数据交易。</p>
+            <p>3. 你可以在「设置」中导出或清空全部数据；卸载软件即删除本机全部数据。</p>
+            <p>4. 本软件<b>不接入任何第三方健康数据源</b>，不读取系统运动健康数据。</p>
+            <p>5. 本软件不具备联网能力，因此不存在向任何第三方传输数据的环节。</p>
+            <p>6. 完整条款请查看上方「隐私权政策」入口；线上版本与本页内容一致。</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">开源许可与版权声明</div>
+        <p class="muted small">本软件在实现中使用了以下开源项目，特此致谢，并保留其版权与许可声明：</p>
+        <div id="licenses"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">运行诊断</div>
+        <p class="muted small">最近 50 条运行错误记录（仅保存在本机）。反馈问题时可截图此面板，便于快速定位。</p>
+        <div id="err-log" class="err-log"></div>
+        <div class="row end" style="margin-top:10px;gap:8px">
+          <button class="btn ghost sm" id="err-selftest">写入测试记录</button>
+          <button class="btn ghost sm" id="err-clear">清空记录</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- 隐私权政策（二级界面，可从设置 / 首次同意弹窗进入） ---------- -->
+    <section class="view" id="view-policy" hidden>
+      <header class="view-head">
+        <div>
+          <h1>隐私权政策</h1>
+          <p class="muted">更新日期：2026 年 09 月 20 日 · 生效日期：2026 年 09 月 20 日</p>
+        </div>
+        <div class="row wrap"><button class="btn" id="policy-back">← 返回</button></div>
+      </header>
+
+      <div class="panel policy-body">
+        <h3>一、引言</h3>
+        <p>「体鉴 Metamarker」（以下简称"本软件"）由开发者（以下简称"我们"）提供。我们深知个人信息对你的重要性，将以高度审慎的态度处理你的个人信息。本政策帮助你了解：我们收集哪些信息、如何使用与存储、你享有哪些权利，以及我们如何保护这些信息。</p>
+        <p><b>核心承诺：本软件是一款完全离线的本地健康记录工具。我们不收集、不上传、不共享你的任何个人信息。</b></p>
+        <p>请在使用前仔细阅读并充分理解本政策。一旦你点击「同意并开始」并使用本软件，即视为你已阅读并同意本政策的全部内容。</p>
+
+        <h3>二、我们收集与使用的信息</h3>
+        <p><b>我们不收集任何个人信息。</b>具体而言：</p>
+        <ul>
+          <li><b>无网络通信</b>：本软件未申请系统的网络访问权限，在系统层面不具备任何联网能力，不向任何服务器发送数据。应用内无账号体系、无登录、无云端同步、无广告、无统计埋点、无第三方数据上报。</li>
+          <li><b>无注册要求</b>：使用本软件无需注册，无需提供手机号、邮箱或任何身份信息。</li>
+          <li><b>数据仅存本机</b>：你录入的所有健康记录、疾病档案、用药信息、睡眠录音与上传的报告图片，全部保存在你设备的本地存储中（浏览器存储与 IndexedDB），不会离开你的设备。</li>
+          <li><b>我们无法访问你的数据</b>：由于没有服务器，我们在技术上无法访问、也无法获取你的任何记录。</li>
+          <li><b>本地文件访问</b>：上传检测报告时，我们通过系统文件选择器读取你主动选中的文件；保存导出文件时，写入你设备的"下载"目录。我们不会读取你未主动选择的任何文件。</li>
+        </ul>
+        <p><b>信息的存储期限由你自行决定。</b>你可随时在应用内删除单条记录，或使用「一键清空」删除全部数据；卸载应用后，相关本地数据一并被系统删除。本软件已关闭操作系统的自动云备份功能，你的健康数据不会被备份到系统云端。</p>
+
+        <h3>三、权限申请说明</h3>
+        <p>本软件仅申请实现功能所必需的权限，且<b>均在你主动使用对应功能时才会请求</b>。未获得授权前，应用不会读取任何权限相关数据。</p>
+        <ul>
+          <li><b>麦克风（RECORD_AUDIO）</b>：用于「语音录入」把语音转为指标文本，以及「睡眠录音」记录睡眠环境音以分析睡眠质量。<b>仅在你点击"语音录入"或"开始睡眠记录"时请求</b>。拒绝授权不影响其他功能。</li>
+          <li><b>修改音频设置（MODIFY_AUDIO_SETTINGS）</b>：保证录音通道正常切换，随录音功能一并申请。</li>
+          <li><b>发送通知（POST_NOTIFICATIONS）</b>：按你设定的时间提醒服药与复诊。<b>仅在你开启用药提醒时请求</b>，不推送任何营销或推广内容。</li>
+          <li><b>振动（VIBRATE）</b>：提醒触发时的振动提示，便于在静音场景下感知提醒。</li>
+          <li><b>开机自启（RECEIVE_BOOT_COMPLETED）</b>：设备重启后恢复你已设置的用药提醒排程。系统重启会清空所有闹钟，若不恢复则你设定的提醒会永久失效。该权限仅用于重新注册闹钟，不读取任何数据，不后台常驻。</li>
+          <li><b>精确闹钟（SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM）</b>：保证服药提醒能在你设定的时间点准时触发，不被系统延迟。</li>
+          <li><b>唤醒锁（WAKE_LOCK）</b>：提醒触发瞬间短暂唤醒设备以完成通知下发，完成后立即释放。</li>
+        </ul>
+        <p>本软件<b>不申请</b>通讯录、短信、通话记录、位置、相机、相册读取等任何与功能无关的权限，也未申请网络访问权限。你可以随时在系统"设置 → 应用 → 权限管理"中撤回已授予的权限；撤回后对应功能不可用，其余功能不受影响。</p>
+
+        <h3>四、广告与个性化推荐</h3>
+        <p><b>本软件不包含任何广告</b>，也不进行任何形式的个性化推荐或用户画像分析。本软件<b>未集成任何广告 SDK、统计 SDK、推送 SDK 或社交分享 SDK</b>，因此不存在广告标识符（OAID / Android ID / IDFA 等）的采集与使用。</p>
+
+        <h3>五、数据的存储与保护</h3>
+        <ul>
+          <li><b>本地加密</b>：本软件提供<b>密码锁</b>功能。启用后，你的全部数据会先在本地加密再写入磁盘，密钥由你设置的密码派生，并附加随机盐值。密码错误无法解出有效数据。</li>
+          <li><b>密码不可恢复</b>：出于安全设计，密码不会以任何形式保存或上传，遗忘后无法恢复密文数据。请务必牢记密码，并定期导出数据备份。</li>
+          <li><b>网络传输安全</b>：由于应用不具备联网能力，不存在数据传输被窃听的风险。</li>
+          <li><b>第三方组件</b>：本软件使用了若干开源软件组件（如 ECharts、Tesseract.js、Vosk、ONNX Runtime 等），这些组件均随应用离线运行，<b>不会联网、不会收集或上传你的任何数据</b>。完整清单见应用内「设置 → 关于 → 开源许可」。</li>
+          <li><b>数据管理</b>：你可以在「设置」中随时导出数据（JSON / CSV）或一键清空全部数据。</li>
+        </ul>
+
+        <h3>六、数据的共享与披露</h3>
+        <p><b>我们不会共享、转让或公开披露你的任何个人信息。</b>因为本软件不收集数据、不具备联网能力，不存在向第三方提供数据的环节。</p>
+        <p>你主动使用应用内的"导出"或"分享"功能时，文件由你自行选择保存位置或分享对象，该行为完全由你控制。</p>
+
+        <h3>七、你的权利</h3>
+        <p>由于数据完全存储在你的设备上并由你独占控制，你可以随时自行行使以下权利，无需向我们申请：</p>
+        <ul>
+          <li><b>查阅、更正</b>：在应用内直接查看与修改任意记录；</li>
+          <li><b>删除</b>：在对应记录上点击删除，或在设置页使用「一键清空」删除全部数据；</li>
+          <li><b>导出</b>：使用应用内「导出」功能生成文件，由你自行保管；</li>
+          <li><b>撤回授权</b>：在系统设置中撤回已授予的权限（撤回不影响撤回前基于授权的处理）；</li>
+          <li><b>彻底清除</b>：卸载应用，或清除应用数据；</li>
+          <li><b>拒绝</b>：不同意本政策时，可停止使用并卸载本软件。</li>
+        </ul>
+
+        <h3>八、未成年人保护</h3>
+        <p>本软件为个人健康记录工具，不面向未成年人单独提供服务，不主动收集未成年人信息。若你在监护人指导下使用，你的数据同样仅存储于本机，不会外传。</p>
+
+        <h3>九、政策更新</h3>
+        <p>本政策可能随版本更新而调整。若收集、使用信息的目的或方式发生重大变化，我们会在新版应用中于本页面记录更新日期。由于本软件不具备联网能力、不收集联系方式，我们无法主动推送通知，建议你在更新应用后查看本页面。</p>
+
+        <h3>十、重要声明与联系我们</h3>
+        <p><b>本软件不具备医疗诊断功能，不提供诊疗建议，所有内容仅供参考，不能替代专业医疗意见。如有健康问题或身体不适，请及时就医。</b>本软件中的检验参考区间为可配置的通用参考范围，仅供对照参考，不构成诊断结论。</p>
+        <p>如对本政策有任何疑问、意见或建议，可通过以下方式联系我们：</p>
+        <ul>
+  <li>项目性质：Metamarker（体鉴）开源社区版，完全免费开源（MIT License），无内购、无广告、无运营主体收费服务。</li>
+  <li>开源维护者：GitHub 开发者 <b>@EricKalman</b>（主页：https://github.com/EricKalman）</li>
+  <li>项目仓库与问题反馈：https://github.com/EricKalman/metamarker（欢迎提交 Issue 交流反馈，请勿在公开 Issue 中贴个人健康隐私数据）</li>
+  <li>线下联系方式：本开源版不设任何个人邮箱或线下通讯地址收集点，如需反馈请使用上方 GitHub 仓库公开讨论区。</li>
+</ul>
+<p class="muted small">开源仓库与最新版本：https://github.com/EricKalman/metamarker （离线运行，本应用自身不会联网打开上述链接）</p></section>
+  </main>
+</div>
+
+<!-- 浮层 -->
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal" hidden><div class="modal-box" id="modal-box"></div></div>
+<div id="report-stage" class="report-stage"></div>
+
+<!-- 首次启动：隐私权政策同意 -->
+<div id="consent" class="consent" hidden>
+  <div class="consent-box">
+    <div class="consent-head">
+      <img src="img/logo.png" width="40" height="40" alt="" aria-hidden="true" style="width:40px;height:40px;border-radius:13px;flex:0 0 auto;box-shadow:0 6px 16px rgba(47,132,112,.28)" />
+      <div><b>欢迎使用 体鉴 Metamarker</b><div class="muted small">个人健康档案 · 数据仅存本机</div></div>
+    </div>
+    <div class="consent-body">
+      <p>在使用前，请阅读并同意 <a href="#" id="consent-policy" class="policy-link">《隐私权政策》</a> 与<b>《重要声明》</b>：</p>
+      <ul>
+        <li>本软件仅用于个人数据记录与趋势观察，<b>不具备医疗诊断功能，不提供任何诊疗建议</b>；任何指标异常请务必咨询执业医师。</li>
+        <li>所有健康数据仅保存在本机，<b>不上传云端</b>；本软件<b>未申请系统网络访问权限</b>，在系统层面不具备联网能力。<b>麦克风权限仅在你使用「语音录入」或「睡眠记录」时申请</b>（用于语音转文字与睡眠环境音分析），拒绝后对应功能不可用，其余功能不受影响。</li>
+        <li>本应用<b>不接入任何第三方健康数据源</b>，不会读取系统运动健康数据；也不会收集 IMEI / Mac / Android ID / IDFA / OPENUDID / GUID / SIM 卡 IMSI / 地理位置。</li>
+        <li>用药提醒会在本机定时下发<b>系统通知</b>（用于服药提醒，数据仅存本机，不上传）。</li>
+        <li><b>本软件不含任何广告</b>，未集成广告 SDK、统计 SDK、推送 SDK 或社交分享 SDK，不进行用户画像与数据交易。</li>
+      </ul>
+      <div class="policy-inline" id="consent-policy-full" hidden></div>
+      <p class="muted small">点击「同意并开始」即表示你已阅读并同意上述条款与《隐私权政策》；不同意将无法继续使用。</p>
+    </div>
+    <div class="consent-actions">
+      <button class="btn ghost" id="consent-deny">不同意并退出</button>
+      <button class="btn primary" id="consent-ok">同意并开始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 应用密码锁（v1.6.0）：数据已加密且未解锁时显示 -->
+<div id="lockscreen" class="consent" hidden>
+  <div class="consent-box" style="max-width:360px">
+    <div class="consent-head">
+      <svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true"><rect x="1.25" y="1.25" width="41.5" height="41.5" rx="12.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15 19.5 v-3 a7 7 0 0 1 14 0 v3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><rect x="12.5" y="19.5" width="19" height="14" rx="4" fill="currentColor" opacity="0.85"/></svg>
+      <div><b>应用已锁定</b><div class="muted small">输入密码解锁本地健康数据</div></div>
+    </div>
+    <div class="consent-body">
+      <input type="password" id="lock-pin" inputmode="numeric" maxlength="12" autocomplete="off"
+             placeholder="请输入应用密码" style="width:100%;font-size:18px;text-align:center;letter-spacing:0.35em;padding:12px" />
+      <p class="muted small" id="lock-err" style="min-height:18px;color:var(--abnormal)"></p>
+      <p class="muted small">本地数据以密文保存；密码不落盘、无法找回，忘记密码只能卸载重装或导入旧备份。</p>
+    </div>
+    <div class="consent-actions">
+      <button class="btn primary" id="lock-ok" style="flex:1">解锁</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/vendor/echarts.min.js"></script>
+<script src="js/vendor/html2canvas.min.js"></script>
+<script src="js/vendor/jspdf.umd.min.js"></script>
+<script src="js/vendor/pdf/pdf.min.js"></script>
+<script src="js/vendor/tesseract/tesseract.min.js"></script>
+<script src="js/metrics.js"></script>
+<script src="js/crypto.js"></script>
+<script src="js/store.js"></script>
+<script src="js/files.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/report.js"></script>
+<script src="js/vendor/rapidocr/ort.min.js"></script>
+<script src="js/rapidocr.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/errors.js"></script>
+<script src="js/ocr.js"></script>
+<script src="js/body.js"></script>
+<script src="js/library.js"></script>
+<script src="js/sleep-algo.js"></script>
+<script src="js/sleep.js"></script>
+<script src="js/health.js"></script>
+<script src="js/disease-lib.js"></script>
+<script src="js/disease.js"></script>
+<script src="js/risk.js"></script>
+<script src="js/meds.js"></script>
+<script src="js/dict.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/annual.js"></script>
+<script src="js/medical-pdf.js"></script>
+<script src="js/batchocr.js"></script>
+<script src="js/importer.js"></script>
+<script src="js/datepicker.js"></script>
+<script src="js/elder.js"></script>
+<script src="js/ambient.js"></script>
+<script src="js/app.js"></script>
+  <script src="js/ui-polish.js"></script>
+</body>
+</html>

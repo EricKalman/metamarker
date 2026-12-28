@@ -1,0 +1,330 @@
+/* =========================================================================
+   v1.8.0 新增样式：临床词典 / 公式计算器 / 年度总结 / 病历摘要 /
+   批量识别 / 跨格式导入 / TTS 朗读按钮 / 子女协助卡
+   设计语言沿用 app.css：CSS 变量 + 柔和弥散
+   ========================================================================= */
+
+/* ---- 临床词典 ---- */
+.dict-list { display:grid; grid-template-columns:repeat(auto-fill, minmax(340px, 1fr)); gap:12px; }
+.dict-item {
+  padding:16px; border-radius:var(--radius, 16px);
+  background:var(--surface); border:1px solid var(--line);
+}
+.dict-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.dict-term { font-size:15.5px; }
+.dict-cat { font-size:11.5px; color:var(--muted); white-space:nowrap; }
+.dict-explain { font-size:13px; line-height:1.75; color:var(--text); margin:0; }
+.dict-related { margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.dict-related .tag-chip { cursor:pointer; }
+
+/* ---- 公式计算器 ---- */
+.calc-preset {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:10px 14px; margin-top:8px; border-radius:12px;
+  background:var(--surface-2); border:1px solid var(--line); cursor:pointer;
+}
+.calc-preset:hover { border-color:var(--primary); }
+.calc-preset b { font-size:13.5px; }
+.calc-preset code {
+  font-size:12px; color:var(--primary-dark); background:var(--primary-soft);
+  padding:3px 8px; border-radius:6px; word-break:break-all;
+}
+.calc-item {
+  padding:14px; margin-top:10px; border-radius:14px;
+  background:var(--surface); border:1px solid var(--line);
+}
+.calc-item-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.calc-val { font-size:18px; font-weight:700; color:var(--ok, #3aa876); }
+.calc-expr-show {
+  display:block; margin-top:6px; font-size:12.5px; color:var(--muted);
+  word-break:break-all;
+}
+.eq-tts { background:var(--primary-soft) !important; }
+
+/* ---- 年度总结 ---- */
+.annual-paper {
+  background:#ffffff; color:#1a2b26; border-radius:16px;
+  padding:28px 26px; max-width:820px; margin:0 auto;
+  box-shadow:0 8px 40px rgba(15,42,34,.10);
+}
+html[data-theme="dark"] .annual-paper { background:#f4f7f5; }
+.annual-head { text-align:center; margin-bottom:18px; }
+.annual-title { font-size:24px; font-weight:800; }
+.annual-sub { font-size:12.5px; color:#5b6f68; margin-top:4px; }
+.annual-stats {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(96px, 1fr));
+  gap:10px; margin-bottom:20px;
+}
+.annual-stat {
+  background:rgba(99,195,168,.10); border-radius:14px; padding:12px 8px; text-align:center;
+}
+.annual-stat b { display:block; font-size:24px; font-weight:800; color:#1f8a70; }
+.annual-stat span { font-size:11.5px; color:#5b6f68; }
+.annual-sec { margin-top:18px; }
+.annual-sec-t { font-size:15px; font-weight:700; margin-bottom:10px; }
+.annual-months { display:grid; grid-template-columns:repeat(12, 1fr); gap:4px; }
+.annual-month { text-align:center; }
+.annual-mbar {
+  height:64px; border-radius:6px; background:rgba(99,195,168,.12);
+  display:flex; align-items:flex-end; overflow:hidden;
+}
+.annual-mbar i { display:block; width:100%; background:linear-gradient(180deg, #63c3a8, #2f8470); border-radius:6px 6px 0 0; }
+.annual-month span { display:block; font-size:10.5px; color:#5b6f68; margin-top:4px; }
+.annual-month em { display:block; font-style:normal; font-size:10.5px; color:#9aa8a2; }
+.annual-table { border:1px solid #e2e8e5; border-radius:12px; overflow:hidden; }
+.annual-tr { display:grid; grid-template-columns:2.2fr 0.8fr 1fr 1fr 1.2fr; padding:8px 12px; font-size:13px; }
+.annual-tr + .annual-tr { border-top:1px solid #edf1ef; }
+.annual-th { background:rgba(99,195,168,.08); font-weight:600; font-size:12px; color:#41564f; }
+.annual-trend.up { color:#c0392b; font-weight:600; }
+.annual-trend.down { color:#1f8a70; font-weight:600; }
+.annual-trend.flat { color:#7d8c87; }
+.annual-p { font-size:13.5px; line-height:1.8; margin:0; color:#33463f; }
+.annual-ul { margin:0; padding-left:20px; font-size:13.5px; line-height:1.9; color:#33463f; }
+.annual-empty {
+  text-align:center; padding:36px 16px; color:#7d8c87; font-size:14px;
+  border:1px dashed #d5ded9; border-radius:14px; margin-top:16px;
+}
+.annual-foot { margin-top:22px; text-align:center; font-size:11px; color:#9aa8a2; }
+
+/* ---- 病历摘要 PDF ---- */
+.mpdf-paper {
+  background:#ffffff; color:#1a2b26; border-radius:16px;
+  padding:30px 28px; max-width:794px; margin:0 auto;
+  box-shadow:0 8px 40px rgba(15,42,34,.10);
+}
+html[data-theme="dark"] .mpdf-paper { background:#f4f7f5; }
+.mpdf-head { border-bottom:2px solid #1f8a70; padding-bottom:12px; margin-bottom:18px; }
+.mpdf-title { font-size:22px; font-weight:800; letter-spacing:.12em; }
+.mpdf-sub { font-size:12px; color:#5b6f68; margin-top:4px; }
+.mpdf-sec { margin-top:16px; }
+.mpdf-sec-t { font-size:15px; font-weight:700; color:#1f6a55; margin-bottom:8px; }
+.mpdf-kv { display:flex; flex-wrap:wrap; gap:8px 22px; font-size:13.5px; }
+.mpdf-kv i { font-style:normal; color:#5b6f68; margin-right:6px; }
+.mpdf-table { border:1px solid #e2e8e5; border-radius:10px; overflow:hidden; }
+.mpdf-tr { display:grid; grid-template-columns:2.4fr 1.6fr 1.6fr 1.4fr; padding:7px 12px; font-size:12.5px; }
+.mpdf-tr + .mpdf-tr { border-top:1px solid #edf1ef; }
+.mpdf-th { background:rgba(31,138,112,.07); font-weight:600; font-size:11.5px; color:#41564f; }
+.mpdf-st.normal { color:#1f8a70; }
+.mpdf-st.warn { color:#b07a1e; }
+.mpdf-st.abnormal { color:#c0392b; font-weight:600; }
+.mpdf-abn { margin:0; padding-left:20px; font-size:13px; line-height:1.9; color:#33463f; }
+.mpdf-abn li { margin-bottom:2px; }
+.mpdf-note { font-size:11.5px; color:#7d8c87; margin:8px 0 0; }
+.mpdf-empty { font-size:13px; color:#7d8c87; margin:0; }
+.mpdf-foot {
+  margin-top:24px; padding-top:12px; border-top:1px solid #e2e8e5;
+  font-size:11px; color:#9aa8a2; line-height:1.7;
+}
+
+/* ---- 批量 OCR ---- */
+.bocr-item {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:10px 14px; margin-top:8px; border-radius:12px;
+  background:var(--surface-2); border:1px solid var(--line); font-size:13px;
+}
+.bocr-name { font-weight:600; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bocr-st { margin-left:auto; font-size:12.5px; }
+.bocr-review-file {
+  padding:14px; margin-top:12px; border-radius:14px;
+  background:var(--surface-2); border:1px solid var(--line);
+}
+.bocr-review-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.bocr-rows { margin-top:8px; max-height:320px; overflow-y:auto; }
+/* v1.8.2：未识别参数手动确认区 */
+.bocr-unk { margin-top:10px; padding:10px 12px; border:1px dashed var(--warn, #b8860b); border-radius:12px; background:color-mix(in srgb, var(--warn, #b8860b) 6%, transparent); }
+.bocr-unk-t { font-size:13px; font-weight:700; color:var(--warn, #b8860b); margin-bottom:6px; }
+.bocr-unk-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:6px 0; border-bottom:1px dashed var(--line-soft, var(--line)); }
+.bocr-unk-row:last-of-type { border-bottom:none; }
+.bocr-unk-name { font-weight:600; font-size:13.5px; color:var(--text); flex:1 1 120px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bocr-unk-row .btn { flex:none; }
+
+/* ---- 跨格式导入 ---- */
+.imp-preview {
+  margin-top:10px; border:1px solid var(--line); border-radius:12px;
+  background:var(--surface-2); padding:10px 14px; max-height:240px; overflow-y:auto;
+}
+.imp-row {
+  display:flex; justify-content:space-between; gap:12px; font-size:12.5px;
+  padding:6px 0; border-bottom:1px dashed var(--line-soft, var(--line));
+}
+.imp-row:last-child { border-bottom:none; }
+
+/* ---- 子女协助卡 ---- */
+.assist-card {
+  background:rgba(99,195,168,.06); border:1px solid var(--line);
+  border-radius:16px; padding:18px 20px; margin-top:12px;
+}
+.assist-row { display:flex; gap:12px; align-items:baseline; padding:8px 0; font-size:15px; }
+.assist-row i { font-style:normal; color:var(--muted); min-width:88px; font-size:13px; }
+.assist-row b { font-size:15px; line-height:1.7; }
+.assist-guide { margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+.assist-guide b { display:block; font-size:14px; margin-bottom:6px; }
+.assist-guide p { font-size:13.5px; line-height:1.9; margin:0; color:var(--text); }
+.assist-foot { margin-top:14px; font-size:11px; color:var(--muted); text-align:center; }
+
+/* ---- 老年模式下的新模块适配 ---- */
+html[data-elder="1"] .dict-item { padding:18px; }
+html[data-elder="1"] .dict-term { font-size:18px; }
+html[data-elder="1"] .dict-explain { font-size:15.5px; }
+html[data-elder="1"] .calc-item { padding:18px; }
+html[data-elder="1"] .calc-val { font-size:24px; }
+html[data-elder="1"] .annual-stat b, html[data-elder="1"] .mpdf-paper { }
+html[data-elder="1"] .annual-title { font-size:28px; }
+html[data-elder="1"] .annual-p, html[data-elder="1"] .annual-ul { font-size:16px; }
+html[data-elder="1"] .annual-tr { font-size:15px; padding:12px; }
+html[data-elder="1"] .mpdf-title { font-size:26px; }
+html[data-elder="1"] .mpdf-tr { font-size:15px; padding:12px; }
+html[data-elder="1"] .mpdf-kv { font-size:16px; }
+html[data-elder="1"] .bocr-item { font-size:16px; }
+html[data-elder="1"] .assist-row b { font-size:17px; }
+html[data-elder="1"] .assist-guide p { font-size:16px; }
+
+/* ---- 移动端 ---- */
+@media (max-width:900px) {
+  .dict-list { grid-template-columns:1fr; }
+  .annual-stats { grid-template-columns:repeat(3, 1fr); }
+  .annual-months { gap:2px; }
+  .annual-month span, .annual-month em { font-size:9px; }
+  .annual-tr { grid-template-columns:1.8fr 0.7fr 1fr 1fr 1.1fr; font-size:12px; padding:7px 8px; }
+  .mpdf-tr { grid-template-columns:2fr 1.4fr 1.4fr 1.2fr; font-size:11.5px; padding:7px 8px; }
+  .bocr-name { max-width:170px; }
+}
+
+/* =========================================================================
+   v1.8.1 新增样式：导航重组（工具抽屉 / 录入页工具条 / 身体档案 Tab /
+   报告页病历摘要面板 / 工具弹层）
+   ========================================================================= */
+
+/* ---- 侧边栏工具抽屉（词典 / 计算器收纳处） ---- */
+.nav-tools { margin-top:6px; position:relative; }
+.nav-tools-toggle {
+  display:flex; align-items:center; gap:11px; width:100%; padding:11px 13px;
+  border:0; background:transparent; border-radius:12px; color:var(--muted);
+  font-size:14px; text-align:left; transition:.15s; cursor:pointer;
+}
+.nav-tools-toggle i { font-style:normal; width:20px; text-align:center; font-size:15px; }
+.nav-tools-toggle .caret { margin-left:auto; font-size:11px; transition:transform .2s ease; color:var(--muted); }
+.nav-tools-toggle:hover { background:var(--surface-2); color:var(--text); }
+.nav-tools-toggle.open { color:var(--primary-dark); }
+.nav-tools-toggle.open .caret { transform:rotate(180deg); }
+.nav-tools-menu {
+  display:flex; flex-direction:column; gap:3px; margin-top:4px; padding:6px;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:12px;
+}
+.nav-tools-menu .nav-item { padding:9px 13px; font-size:13.5px; }
+.nav-tools-menu .nav-item i { font-size:14px; }
+html[data-elder="1"] .nav-tools-toggle { font-size:16px; min-height:48px; }
+
+/* ---- 录入页批量工具条 ---- */
+.entry-tools-wide {
+  display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; padding:12px 14px;
+  background:var(--surface-2); border:1px dashed var(--line); border-radius:14px;
+}
+.entry-tools-wide .btn { flex:0 0 auto; }
+html[data-elder="1"] .entry-tools-wide .btn { font-size:16px; min-height:48px; }
+
+/* ---- 身体档案页内 Tab（系统档案 ⇄ 年度总结） ---- */
+#view-body .seg { margin-bottom:16px; }
+
+/* ---- 报告页病历摘要面板 ---- */
+#mpdf-panel { border-left:3px solid var(--primary); }
+
+/* ---- 工具弹层内的批量识别 / 导入 ---- */
+.modal-box #tool-modal-root .panel { border:0; padding:0; background:transparent; }
+.modal-box #bocr-queue .panel,
+.modal-box #imp-result .panel { background:var(--surface-2); border:1px solid var(--line); padding:14px; }
+
+/* ---- 视图切换过渡：复用 extras.css 的 viewIn 系统，这里只补工具弹层的过渡 ---- */
+#tool-modal-root { animation:menuDrop .22s cubic-bezier(.22,.8,.32,1); }
+@media (prefers-reduced-motion: reduce) {
+  #tool-modal-root, .nav-tools-menu { animation:none !important; }
+}
+
+/* ---- 工具抽屉展开动画 ---- */
+.nav-tools-menu { animation:menuDrop .22s cubic-bezier(.22,.8,.32,1); }
+@keyframes menuDrop {
+  from { opacity:0; transform:translateY(-6px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-tools-menu { animation:none; }
+}
+
+/* ---- 移动端：导航抽屉里的工具按钮与其他导航项一致 ---- */
+@media (max-width:900px) {
+  /* v1.8.2 修复：移动端导航是左侧抽屉（extras.css），抽屉里 .nav-item 是
+     「图标在左 + 文字」的行布局（14.5px / 48px 高）。旧样式把工具按钮做成
+     纵向小图标 + 11px 居中（为已废弃的底部导航条设计），导致工具按钮
+     内容跑到正中间、与其他模块完全不同。改为与 .nav-item 完全一致的
+     行布局，菜单在抽屉内联展开（不再 fixed 到屏幕底部）。 */
+  .nav-tools { margin-top:6px; }
+  .nav-tools-toggle {
+    flex-direction:row; align-items:center; gap:12px;
+    padding:13px 14px; font-size:14.5px; min-height:48px;
+    width:100%; text-align:left; border-radius:12px; color:var(--muted);
+  }
+  .nav-tools-toggle span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .nav-tools-toggle i { font-size:17px; width:20px; }
+  .nav-tools-menu .nav-item { font-size:14.5px; padding:11px 13px; }
+  .entry-tools-wide { flex-direction:column; }
+  .entry-tools-wide .btn { width:100%; }
+}
+
+/* ---- 设置页：多用户档案卡片（v1.8.2） ---- */
+.pf-list { display:flex; flex-direction:column; gap:10px; }
+.pf-row {
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  padding:12px 14px; border-radius:12px;
+  background:var(--surface-2); border:1px solid var(--line);
+}
+.pf-row.cur { border-color:var(--ok, #3aa876); background:color-mix(in srgb, var(--ok, #3aa876) 8%, var(--surface-2)); }
+.pf-name { display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:600; color:var(--text); min-width:0; }
+.pf-name i { font-style:normal; font-size:12px; color:var(--ok, #3aa876); }
+.pf-row:not(.cur) .pf-name i { color:var(--muted); }
+.pf-badge {
+  font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;
+  background:var(--ok, #3aa876); color:#fff; flex:none;
+}
+.pf-acts { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; margin-left:auto; }
+@media (max-width:900px) {
+  .pf-acts { width:100%; margin-left:0; }
+  .pf-acts .btn { flex:1 1 0; min-width:0; }
+}
+html[data-elder="1"] .pf-name { font-size:17px; }
+html[data-elder="1"] .pf-row { padding:14px 16px; }
+
+/* ---- 疾病档案卡片：手机端排版修复（v1.8.2） ----
+   旧版 .dz-head 单行放「图标 + 标题 + 3 按钮」，按钮 flex:none 不换行，
+   窄屏把标题挤碎、按钮溢出。改为：标题行占满整行，操作按钮换行
+   排到卡片底部并均分宽度；时间线/分享区与内容对齐。 */
+@media (max-width:900px) {
+  .dz-head { flex-wrap:wrap; }
+  .dz-title { flex:1 1 calc(100% - 50px); }
+  .dz-actions { flex:1 1 100%; margin-top:10px; }
+  .dz-actions .btn { flex:1 1 0; min-width:0; }
+  .dz-icon { width:34px; height:34px; border-radius:10px; font-size:17px; }
+  .dz-title b { font-size:15px; }
+  .dz-line, .dz-desc { font-size:12.5px; }
+  .dz-tl-act { margin-left:0; width:100%; }
+  .dz-tl-act .btn { flex:1 1 0; min-width:0; }
+
+  /* ---- 工具弹层内 .ocr-row：手机端改为自适应行布局（v1.8.2） ----
+     旧版 grid-template-columns:auto 1fr（extras.css）+ select 挤到第 4 列，
+     数值输入框 / 单位下拉 / 原文行互相重叠溢出，卡片显示异常。
+     改为 flex wrap：勾选 + 名称一行，数值 + 单位一行，原文整行。 */
+  .modal-box .ocr-row, .ocr-row {
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  }
+  .ocr-row input[type="checkbox"] { flex:0 0 auto; }
+  .ocr-row .ocr-name { flex:1 1 calc(100% - 30px); min-width:0; font-size:13.5px; }
+  .ocr-row input[type="number"] { flex:1 1 90px; min-width:0; width:auto; }
+  .ocr-row select { flex:0 1 100px; min-width:0; width:auto; }
+  .ocr-row .ocr-line { flex:1 1 100%; }
+  /* 批量识别核对清单：文件名 + 日期输入不换行溢出 */
+  .bocr-review-head { flex-wrap:wrap; }
+  .bocr-review-head b { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bocr-item { align-items:flex-start; }
+  .bocr-name { max-width:100%; flex:1 1 100%; }
+  .bocr-st { margin-left:0; }
+}
+

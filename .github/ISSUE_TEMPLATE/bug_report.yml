@@ -1,0 +1,27 @@
+name: Bug 报告 / Bug Report
+description: 报告软件功能异常或界面问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **健康隐私保护提醒**：体鉴是个人健康档案工具。提交截图或日志前，请务必将**真实姓名、病历信息、医院名称、真实化验数值、设备个人账号**打码，或只用应用内「载入示例数据」复现问题！严禁贴任何 Cookie、密钥或密码。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行平台
+      options: [Windows 桌面版, Android 版, HarmonyOS 版, 纯前端 Web 版]
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: 软件版本
+      placeholder: 例如 v2.0.0 开源社区版
+    validations: {required: true}
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤与现象（请用示例数据）
+      placeholder: 1. 点击…\n2. 期望…\n3. 实际…
+    validations: {required: true}

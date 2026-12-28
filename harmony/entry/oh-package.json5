@@ -1,0 +1,12 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "体鉴 Metamarker HarmonyOS 版入口模块",
+  "main": "",
+  "author": "Metamarker",
+  "license": "",
+  "dependencies": {
+  },
+  "devDependencies": {
+  }
+}

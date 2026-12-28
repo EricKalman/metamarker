@@ -1,0 +1,11 @@
+name: 功能建议 / Feature Request
+description: 提出新指标、新功能或体验改进建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 建议的功能与使用场景
+      placeholder: 描述希望增加什么功能、解决什么记录痛点（注意本项目坚持不联网、不做医疗诊断的原则）
+    validations: {required: true}

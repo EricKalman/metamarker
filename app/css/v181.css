@@ -1,0 +1,101 @@
+/* =========================================================================
+   v1.8.1 视觉翻新：在 extras.css 动效系统之上做 Apple HIG / MD3 对齐增强
+   - 弹窗弹簧参数对齐 Apple sheet（阻尼 0.8 / 响应 0.3s → 近似贝塞尔）
+   - 卡片错峰入场节奏细化（60ms 级）
+   - 导航 active 左侧指示条（MD3 导航栏模式）
+   - focus-visible 焦点环（无障碍）
+   - 顶栏滚动玻璃已有，此处补 hero 渐显
+   全部动效尊重 prefers-reduced-motion（extras.css 已全局兜底）。
+   ========================================================================= */
+
+/* ---- 1. 弹窗：对齐 Apple sheet 物理参数（阻尼 0.8 / 响应 0.3s）
+      cubic-bezier(.32,.72,.24,1) 为该弹簧的 Web 近似（临界略欠阻尼） ---- */
+.modal-box {
+  animation: sheetIn .3s cubic-bezier(.32,.72,.24,1) both;
+  transform-origin: 50% 40%;
+}
+@keyframes sheetIn {
+  from { opacity:0; transform:scale(.94) translateY(14px); }
+  to   { opacity:1; transform:scale(1) translateY(0); }
+}
+/* 弹窗关闭：对称出场（Apple 出入场对称原则） */
+.modal-box.closing { animation: sheetOut .22s cubic-bezier(.4,0,.68,.06) both; }
+@keyframes sheetOut {
+  from { opacity:1; transform:scale(1) translateY(0); }
+  to   { opacity:0; transform:scale(.96) translateY(8px); }
+}
+
+/* ---- 2. 卡片错峰节奏细化：60ms 步进（原 40ms 偏快，改 60ms 更从容） ---- */
+.cards > .card:nth-child(1) { animation-delay:.03s } .cards > .card:nth-child(2) { animation-delay:.09s }
+.cards > .card:nth-child(3) { animation-delay:.15s } .cards > .card:nth-child(4) { animation-delay:.21s }
+.cards > .card:nth-child(5) { animation-delay:.27s } .cards > .card:nth-child(6) { animation-delay:.33s }
+.cards > .card:nth-child(n+7) { animation-delay:.38s }
+/* 面板类：二级错峰（跟随卡片之后） */
+.panel { animation-delay:.08s; }
+
+/* ---- 3. 导航 active 指示条（MD3 风格：左侧 3px 药丸条） ---- */
+.nav-item { position:relative; }
+.nav-item.active::before {
+  content:''; position:absolute; left:0; top:50%; transform:translateY(-50%);
+  width:3px; height:60%; border-radius:99px;
+  background:linear-gradient(180deg, var(--primary), color-mix(in srgb, var(--primary) 60%, transparent));
+  animation: navBarIn .26s var(--ease-out) both;
+}
+@keyframes navBarIn {
+  from { height:0; opacity:0; }
+  to   { height:60%; opacity:1; }
+}
+/* 移动端底导航：指示条改到顶部 */
+@media (max-width:900px) {
+  .nav-item.active::before {
+    left:50%; top:2px; transform:translateX(-50%);
+    width:22px; height:3px;
+  }
+  @keyframes navBarIn {
+    from { width:0; opacity:0; }
+    to   { width:22px; opacity:1; }
+  }
+}
+
+/* ---- 4. focus-visible 焦点环（键盘无障碍，MD3 focus state） ---- */
+.btn:focus-visible, .nav-item:focus-visible, .seg-i:focus-visible,
+.chip:focus-visible, .tab-pill:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible, button:focus-visible {
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+  border-radius:inherit;
+}
+
+/* ---- 5. 主按钮：hover 光泽上浮（Apple 按压反馈即时性） ---- */
+.btn.primary { transition: transform .16s var(--ease-spring), box-shadow .2s ease, filter .2s ease; }
+.btn.primary:hover { filter:brightness(1.05); box-shadow:0 6px 18px -4px rgba(13,148,136,.45); }
+.btn.primary:active { transform:scale(.97); box-shadow:0 2px 8px -2px rgba(13,148,136,.4); }
+
+/* ---- 6. 工具抽屉按钮：active 态与主导航一致 ---- */
+.nav-tools-toggle:active { transform:scale(.97); }
+.nav-tools-toggle { transition: transform .16s var(--ease-spring), background-color .16s ease, color .16s ease; }
+
+/* ---- 7. 身体档案 Tab 切换：面板淡入 ---- */
+#body-pane, #annual-pane { animation: paneIn .28s var(--ease-out) both; }
+@keyframes paneIn {
+  from { opacity:0; transform:translateY(6px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ---- 8. 病历摘要面板展开：从报告操作区向下展开 ---- */
+#mpdf-panel[hidden] { display:none; }
+#mpdf-panel { animation: paneIn .28s var(--ease-out) both; border-left:3px solid var(--primary); }
+
+/* ---- 9. 录入页工具条：hover 提亮 ---- */
+.entry-tools-wide .btn:hover { border-color:var(--primary); color:var(--primary); }
+
+/* ---- 10. 老年模式：动效时长放宽（更慢更明显，便于跟随） ---- */
+html[data-elder="1"] .view { animation-duration:.45s; }
+html[data-elder="1"] .modal-box { animation-duration:.36s; }
+
+/* ---- 11. 无障碍：减弱动效时新增动画全部关闭 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .modal-box, .modal-box.closing, .nav-item.active::before,
+  #body-pane, #annual-pane, #mpdf-panel, #tool-modal-root { animation:none !important; }
+  .btn.primary, .nav-tools-toggle { transition:none !important; }
+}

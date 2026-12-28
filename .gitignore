@@ -1,0 +1,46 @@
+# Secrets & signing materials — NEVER commit
+Build_Key/
+**/*.p12
+**/*.p7b
+**/*.jks
+**/*.keystore
+*.p12
+local.properties
+keystore.properties
+android/keystore.properties
+
+# Build outputs
+dist/
+build/
+windows/bin/
+windows/obj/
+windows/webapp.zip
+android/.gradle/
+android/build/
+android/app/build/
+harmony/.hvigor/
+harmony/oh_modules/
+harmony/entry/oh_modules/
+harmony/entry/build/
+harmony/.idea/
+*.app
+*.hap
+*.apk
+*.idsig
+
+# Synced build-time assets (canonical source is app/ — run scripts/sync_frontend.py)
+android/app/src/main/assets/www/
+harmony/entry/src/main/resources/rawfile/
+
+# Downloaded models cache (run scripts/download_models.py)
+.cache/
+android/app/src/main/assets/vosk-model/
+
+# OS & IDE
+.vs/
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store

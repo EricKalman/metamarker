@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "体鉴 主模块"
+    },
+    {
+      "name": "ability_desc",
+      "value": "体鉴 代谢与睡眠健康档案"
+    },
+    {
+      "name": "ability_label",
+      "value": "体鉴"
+    },
+    {
+      "name": "perm_mic_reason",
+      "value": "睡眠模块需要使用麦克风记录睡眠环境音，全程仅保存在本机"
+    }
+  ]
+}

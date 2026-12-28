@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- 常规系统栏布局（v1.4.3）：内容以状态栏底部为顶边界，无缝衔接。
+       状态栏底色取页面背景 #f5f7fa 的不透明色，滚动时顶部不会透出缝隙；
+       深色图标保证状态栏文字可读（浅色背景）。 -->
+  <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:statusBarColor">#f5f7fa</item>
+    <item name="android:navigationBarColor">#f5f7fa</item>
+    <item name="android:windowBackground">#f5f7fa</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+  </style>
+</resources>

@@ -1,0 +1,35 @@
+/* =========================================================================
+ * Metamarker v1.8.3 修复样式
+ *  1) toast 提示框：不再使用白色字体（用户要求）。改为浅底深字，
+ *     error/ok 各自浅红/浅绿底 + 深色文字，浅色/深色主题下均清晰可读。
+ *  2) 录入页最近记录：「删除整条」按钮在条目多、chips 换行多行时被
+ *     flex 压缩成一字一行竖排 —— 固定按钮不收缩 + 不换行，内容区弹性占满。
+ * ========================================================================= */
+
+/* ---- 1) toast 颜色（覆盖 app.css 的深底白字） ---- */
+.toast {
+  background: var(--surface-2, #eef3f0);
+  color: var(--text, #1a2b24);
+  border: 1px solid var(--line, #d5e0da);
+  box-shadow: 0 10px 30px rgba(15, 40, 32, .22);
+}
+.toast.error {
+  background: #fdecec;
+  color: #8c1d18;
+  border-color: #f3c4c0;
+}
+.toast.ok {
+  background: #e7f6ee;
+  color: #135c40;
+  border-color: #bfe4d2;
+}
+
+/* ---- 2) 最近记录行布局 ----
+ * v1.8.4：按钮垂直居中 + 靠右（用户要求：跟内容中线对齐，不许掉到下面） */
+.rec { align-items: center; }
+.rec > .rec-l { flex: 1 1 auto; min-width: 0; }
+.rec > .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  margin-left: 4px;
+}

@@ -1,0 +1,11 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "metamarker",
+  "version": "2.0.0",
+  "description": "体鉴 Metamarker HarmonyOS 版 —— 代谢与睡眠健康档案（完全本地）",
+  "main": "",
+  "author": "Metamarker",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}

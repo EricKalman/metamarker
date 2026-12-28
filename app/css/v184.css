@@ -1,0 +1,123 @@
+/* =========================================================================
+ * Metamarker v1.8.4
+ *  1) 仪表盘今日卡重排：统计 2×2（手机）/ 一行四格（宽屏），不再是"三上一下"；
+ *     语音录入并入「录入 / 语音 / 上传」三联操作行，不再单独一个悬着
+ *  2) 工具弹层（批量识别 / 跨格式导入）：单一卡片 + 标题头，消灭双层嵌套与双色块
+ *  3) 自定义日期选择器（安卓端接管系统原生日期对话框）：三列滚轮
+ *  4) 导航"工具"按钮强制与其他导航项同款左对齐行布局（!important 兜底
+ *     各种厂商 WebView 的层叠差异）
+ * ========================================================================= */
+
+/* ---- 1) 仪表盘今日卡 ---- */
+.today { flex-direction: column; align-items: stretch; gap: 0; }
+.today-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.today-stat { text-align: center; padding: 4px 2px; }
+.today-stat b { font-size: 20px; }
+.today-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.today-actions .btn { margin: 0; width: 100%; }
+@media (max-width: 520px) {
+  .today-stats { grid-template-columns: repeat(2, 1fr); gap: 12px 8px; }
+  .today-stat b { font-size: 22px; }
+  .today-actions .btn { padding: 10px 6px; font-size: 13px; }
+}
+
+/* ---- 2) 工具全屏层（v1.8.5：替代弹层，整屏单一底色，杜绝双层/双色） ----
+ * 直接挂 body，不复用 .modal / .modal-box 的任何样式。 */
+.tool-layer {
+  position: fixed; inset: 0; z-index: 10000;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px
+           calc(16px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+}
+.tool-layer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.tool-layer-head b { font-size: 17px; }
+.tool-layer-body { flex: 1 1 auto; }
+/* 层内所有面板去卡片化：不留底色/边框/阴影，避免"卡片套卡片" */
+.tool-layer .panel,
+.tool-layer .panel:first-child,
+#tool-modal-root .panel {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* ---- 报告页操作按钮网格（v1.8.5） ---- */
+.rpt-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.rpt-actions .btn { margin: 0; width: 100%; white-space: nowrap; }
+@media (max-width: 900px) {
+  .rpt-actions { grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .rpt-actions .btn { padding: 11px 8px; font-size: 13.5px; }
+}
+
+/* ---- 3) 自定义日期选择器（三列滚轮） ---- */
+.dp { position: relative; }
+.dp-wheels {
+  display: flex; height: 210px; overflow: hidden;
+  border-radius: 14px; background: var(--surface-2, #f0f4f2);
+  border: 1px solid var(--line);
+}
+.dp-band {
+  position: absolute; left: 10px; right: 10px; top: 50%; height: 42px;
+  transform: translateY(-50%); border-radius: 10px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+.dp-col {
+  flex: 1; height: 210px; overflow-y: auto; scroll-snap-type: y mandatory;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; position: relative; z-index: 1;
+}
+.dp-col::-webkit-scrollbar { display: none; }
+.dp-item {
+  height: 42px; line-height: 42px; text-align: center;
+  font-size: 15px; color: var(--muted); scroll-snap-align: center; cursor: pointer;
+}
+.dp-item.on { color: var(--text); font-weight: 700; }
+
+/* ---- 4) 导航工具按钮：与 .nav-item 完全一致（强兜底） ---- */
+.nav-tools-toggle,
+.sidebar .nav-tools-toggle {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  gap: 12px;
+  width: 100%;
+}
+.nav-tools-toggle .caret { margin-left: auto; }
+@media (max-width: 900px) {
+  .nav-tools-toggle, .sidebar .nav-tools-toggle {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    padding: 13px 14px;
+    font-size: 14.5px;
+    min-height: 48px;
+  }
+  .nav-tools-toggle i { font-size: 17px; width: 20px; }
+}
