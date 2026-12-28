@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://github.com/EricKalman/metamarker/releases">下载安装包</a> ·
   <a href="https://github.com/EricKalman/metamarker">GitHub 源码仓库</a> ·
-  <a href="PRIVACY.md">隐私政策</a> ·
+  <a href="docs/privacy.html">隐私政策</a> ·
   <a href="CONTRIBUTING.md">参与贡献</a> ·
   <a href="SECURITY.md">安全报告</a> ·
   <a href="THIRD_PARTY_NOTICES.md">第三方署名</a>
