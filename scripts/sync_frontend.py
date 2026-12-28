@@ -17,10 +17,9 @@ TARGETS = [
 
 
 def sync_one(name, dst):
-    # Preserve downloaded native models when syncing Android (only replace www subfolder)
-    if os.path.exists(dst):
-        shutil.rmtree(dst)
-    shutil.copytree(SRC, dst)
+    # Overwrite in place without deleting destination folders (safe for models & sandboxed environments)
+    os.makedirs(dst, exist_ok=True)
+    shutil.copytree(SRC, dst, dirs_exist_ok=True)
     count = sum(len(files) for _, _, files in os.walk(dst))
     print(f"Synced {name}: {count} files -> {os.path.relpath(dst, ROOT)}")
 
